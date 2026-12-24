@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>臺北市北投自造教育及科技中心 — 貼文典藏</title>
+<title>臺北市北投自造教育及科技中心</title>
 <style>
   :root {
     --bg: #f3f5f8;
@@ -270,8 +270,7 @@
 
 <header>
   <div class="container">
-    <h1>臺北市北投自造教育及科技中心 — 貼文典藏</h1>
-    <p>整合 13 份匯出檔，共 <span id="totalCount">0</span> 則貼文</p>
+    <h1>臺北市北投自造教育及科技中心</h1>
   </div>
 </header>
 
@@ -458,6 +457,22 @@ loadMoreBtn.addEventListener('click', () => {
 
 buildFilters();
 render();
+</script>
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const cleanPhotos = () => {
+      document.querySelectorAll(".post-title, .post-body").forEach(el => {
+        // 清除開頭連續出現的「相片」與空白
+        el.textContent = el.textContent.replace(/^(\s*相片\s*)+/g, "").trim();
+      });
+    };
+    cleanPhotos();
+    // 若頁面有即時搜尋或分類篩選重新渲染，也自動再清一次
+    const container = document.getElementById("postsContainer");
+    if (container) {
+      new MutationObserver(cleanPhotos).observe(container, { childList: true });
+    }
+  });
 </script>
 </body>
 </html>
