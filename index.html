@@ -449,9 +449,7 @@ loadMoreBtn.addEventListener('click', () => {
   render();
 });
 
-buildFilters();
-render();
-// 過濾掉沒有照片且幾乎沒有內文的「純分享貼文 / 純分享連結」
+// 1. 先過濾掉沒有照片且幾乎沒有內文的「純分享貼文 / 純分享連結」
 for (let i = ALL_POSTS.length - 1; i >= 0; i--) {
   const p = ALL_POSTS[i];
   const t = p.title || p.header || '';
@@ -461,8 +459,10 @@ for (let i = ALL_POSTS.length - 1; i >= 0; i--) {
     ALL_POSTS.splice(i, 1);
   }
 }
-renderFilters();
-applyFilters();
+
+// 2. 再用過濾後的資料畫出分類列與貼文
+renderFilterBar();
+renderFeed();
 
 </script>
   <script>
