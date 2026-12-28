@@ -463,7 +463,29 @@ loadMoreBtn.addEventListener('click', () => {
   render();
 });
 
+  // 畫出像 fb-112 一樣的分類標籤按鈕
+if (filterBar && typeof CATEGORIES !== 'undefined') {
+  filterBar.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const count = cat === '全部'
+      ? POSTS.length
+      : POSTS.filter(p => p.category === cat).length;
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn' + (cat === activeCategory ? ' active' : '');
+    btn.textContent = `${cat} (${count})`;
+    btn.addEventListener('click', () => {
+      activeCategory = cat;
+      visibleCount = PAGE_SIZE;
+      filterBar.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    });
+    filterBar.appendChild(btn);
+  });
+}
+
 render();
+
 </script>
   <script>
   document.addEventListener("DOMContentLoaded", () => {
