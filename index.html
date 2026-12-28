@@ -388,6 +388,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
 });
 
+ 
 function render() {
   const filtered = getFilteredPosts();
   resultCountEl.textContent = `符合 ${filtered.length} 則`;
@@ -455,12 +456,18 @@ for (let i = POSTS.length - 1; i >= 0; i--) {
   const t = p.title || p.header || '';
   const b = (p.content || p.body || '').trim();
   const hasMedia = p.media && p.media.length > 0;
-  if (/分享了\s*\d*\s*(則貼文|條連結)/.test(t) && !hasMedia && b.length < 50) {
+  if (
+    (/(分享了\s*\d*\s*(則貼文|條連結)|更新了近況)/.test(t) ||
+      /^已在\s*.*\s*更新/.test(t) ||
+      /^https?:\/\//i.test(t)) &&
+    !hasMedia
+  ) {
     POSTS.splice(i, 1);
   }
 }
 
 // 2. 再用過濾後的資料畫出分類列與貼文
+renderFilters();
 render();
 
 </script>
