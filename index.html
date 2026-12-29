@@ -453,8 +453,8 @@ function renderPosts() {
           <span class="post-date">${escapeHtml(p.date)}</span>
         </div>
         <h2 class="post-title">${escapeHtml(p.title)}</h2>
-        ${p.body ? `<div class="post-body">${linkify(p.body)}</div>` : ''}
-        ${videosHtml}
+${(p.body || p.text || p.content) ? `<div class="post-body">${linkify(p.body || p.text || p.content)}</div>` : ''}
+${videosHtml}
         ${imagesHtml}
       </article>
     `;
