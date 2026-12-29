@@ -521,7 +521,17 @@ for (let i = POSTS.length - 1; i >= 0; i--) {
 
   if (isJunkPost && !hasMedia) {
     POSTS.splice(i, 1);
+    continue;
   }
+
+  // 1. 移除標題「臺北市北投自造教育及科技中心新增了 xx 張相片。」
+  if (p.title && /新增了\s*\d+\s*張相片/.test(p.title)) p.title = '';
+  if (p.header && /新增了\s*\d+\s*張相片/.test(p.header)) p.header = '';
+
+  // 2. 移除內文開頭或重複出現的「相片相片相片...」
+  if (p.text) p.text = p.text.replace(/(相片\s*){2,}/g, '').trim();
+  if (p.content) p.content = p.content.replace(/(相片\s*){2,}/g, '').trim();
+  if (p.body) p.body = p.body.replace(/(相片\s*){2,}/g, '').trim();
 }
 
 renderFilterTags();
