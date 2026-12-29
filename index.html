@@ -509,34 +509,39 @@ loadMoreBtn.addEventListener('click', () => {
   visibleCount += PAGE_SIZE;
   renderPosts();
 });
-// 1. 先過濾掉沒有照片的「純分享 / 更新近況 / 純更新時間 / 純網址」貼文
-for (let i = POSTS.length - 1; i >= 0; i--) {
-  const p = POSTS[i];
-  const t = (p.title || p.header || '').trim();
-  const hasMedia = p.media && p.media.length > 0;
-  const isJunkPost =
-    /(分享了\s*\d*\s*(則貼文|條連結)|更新了近況)/.test(t) ||
-    /^已在\s*.*\s*更新/.test(t) ||
-    /^https?:\/\//i.test(t);
+// 1. 移除「臺北市北投自造教育及科技中心新增了 x 張相片。」
+  const removePhotoTitle = /臺北市北投自造教育及科技中心新增了\s*\d+\s*張相片。?/g;
+  if (p.title) p.title = p.title.replace(removePhotoTitle, '').trim();
+  if (p.header) p.header = p.header.replace(removePhotoTitle, '').trim();
 
-  if (isJunkPost && !hasMedia) {
-    POSTS.splice(i, 1);
-    continue;
+  // 2. 移除重複的「相片」，並將連續空白還原成換行
+  if (p.body) {
+    p.body = p.body
+      .replace(/(相片\s*){2,}/g, '')
+      .replace(/\s{2,}/g, '\n\n')
+      .trim();
+  }
+  if (p.text) {
+    p.text = p.text
+      .replace(/(相片\s*){2,}/g, '')
+      .replace(/\s{2,}/g, '\n\n')
+      .trim();
+  }
+  if (p.content) {
+    p.content = p.content
+      .replace(/(相片\s*){2,}/g, '')
+      .replace(/\s{2,}/g, '\n\n')
+      .trim();
   }
 
-  // 1. 只移除「臺北市北投自造教育及科技中心新增了 xx 張相片。」這句話，保留其他文字
-const removePhotoTitle = /臺北市北投自造教育及科技中心新增了\s*\d+\s*張相片。?/g;
-if (p.title) p.title = p.title.replace(removePhotoTitle, '').trim();
-if (p.header) p.header = p.header.replace(removePhotoTitle, '').trim();
-
-// 2. 移除重複的「相片」，並把原本被壓成連續空白的分段還原成換行
-if (p.body) {
-  p.body = p.body
-    .replace(/(相片\s*){2,}/g, '')
-    .replace(/\s{2,}/g, '\n\n')
-    .trim();
- }
-} // <--- 記得補上這個 } 來關閉 for 迴圈！
+  // 3. 若標題變空了，就把內文的第一句話複製當作標題
+  const rawBody = (p.body || p.text || p.content || '').trim();
+  if (!p.title && rawBody) {
+    // 以換行、句號、驚嘆號或問號作為第一句的切分點
+    const firstSentence = rawBody.split(/\n+|(?<=[。！？!?])/)[0].trim();
+    p.title = firstSentence;
+    if ('header' in p && !p.header) p.header = firstSentence;
+  }
 
 renderFilterTags();
 renderPosts();
