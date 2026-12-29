@@ -529,10 +529,12 @@ const removePhotoTitle = /臺北市北投自造教育及科技中心新增了\s*
 if (p.title) p.title = p.title.replace(removePhotoTitle, '').trim();
 if (p.header) p.header = p.header.replace(removePhotoTitle, '').trim();
 
-// 2. 移除內文開頭或重複出現的「相片相片相片...」
-if (p.text) p.text = p.text.replace(/(相片\s*){2,}/g, '').trim();
-if (p.content) p.content = p.content.replace(/(相片\s*){2,}/g, '').trim();
-if (p.body) p.body = p.body.replace(/(相片\s*){2,}/g, '').trim();
+// 2. 移除重複的「相片」，並把原本被壓成連續空白的分段還原成換行
+if (p.body) {
+  p.body = p.body
+    .replace(/(相片\s*){2,}/g, '')
+    .replace(/\s{2,}/g, '\n\n')
+    .trim();
 }
 
 renderFilterTags();
